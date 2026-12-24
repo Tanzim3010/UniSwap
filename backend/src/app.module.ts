@@ -13,6 +13,8 @@ import { AnalyticsModule } from '@/modules/analytics/analytics.module';
 import { AppController } from '@/src/app.controller';
 import { AppService } from '@/src/app.service';
 import global_config from '@/config/global_config';
+import { OffersModule } from './modules/offers/offers.module';
+import { TransactionsModule } from './modules/transactions/transactions.module';
 
 @Module({
   imports: [
@@ -39,6 +41,8 @@ import global_config from '@/config/global_config';
     ReportsModule,
     AdminModule,
     AnalyticsModule,
+    OffersModule,
+    TransactionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
