@@ -1,4 +1,10 @@
 # ================================
+# Root Package Files Only
+# ================================
+/package.json
+/pnpm-lock.yaml
+
+# ================================
 # Dependencies
 # ================================
 node_modules/
@@ -30,7 +36,6 @@ dist/
 build/
 .nest/
 .repl_history
-*.tsbuildinfo
 
 # ================================
 # Environment Variables
@@ -108,7 +113,6 @@ service-account.json
 pids/
 *.pid
 *.pid.lock
-*.seed
 *.pidfile
 
 # ================================
@@ -132,7 +136,9 @@ Desktop.ini
 ehthumbs.db
 $RECYCLE.BIN/
 
+# ================================
 # IDE & Editor
+# ================================
 .vscode/
 .idea/
 .vs/
@@ -145,11 +151,11 @@ $RECYCLE.BIN/
 # ================================
 # Local User Uploads
 # ================================
-backend/uploads/
-backend/storage/
+/backend/uploads/
+/backend/storage/
 
 # ================================
-# Docker Local Data
+# Docker & Redis Local Data
 # ================================
 docker-data/
 redis-data/
