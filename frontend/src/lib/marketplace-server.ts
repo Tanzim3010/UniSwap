@@ -6,13 +6,13 @@ import type { User } from "@/types/api";
 
 // Both apps run on the same machine. Keep the NestJS address server-side.
 export function getMarketplaceApiBaseUrl() {
-  const address = process.env.API_BASE_URL?.trim() || "http://127.0.0.1:5000";
+  const address = process.env.API_BASE_URL?.trim() || "http://127.0.0.1:5001";
   const url = new URL(address);
 
   if (!["http:", "https:"].includes(url.protocol) ||
       !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
       url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
-    throw new Error("Set API_BASE_URL to your local NestJS origin, e.g. http://127.0.0.1:5000.");
+    throw new Error("Set API_BASE_URL to your local NestJS origin, e.g. http://127.0.0.1:5001.");
   }
 
   return url.origin;
