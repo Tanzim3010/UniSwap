@@ -5,7 +5,7 @@ export function Footer({
 }) {
     return (
         <footer className = "mt-auto border-t border-border bg-background">
-            <div className = "mx-auto max-w-7xl px-4 py-6 text-xs text-muted-foreground md:px-6">
+            <div className = "mx-auto max-w-7xl px-4 py-6 text-center text-xs text-muted-foreground md:px-6">
                 {label}
             </div>
         </footer>
