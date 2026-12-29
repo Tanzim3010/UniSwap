@@ -1,14 +1,7 @@
 import Link from "next/link";
+import { ConditionBadge } from "@/components/marketplace/condition-badge";
 import { ListingImage } from "@/components/marketplace/listing-image";
-import { conditionLabel } from "@/types/api";
 import { listingPrice, type MarketplaceListing } from "@/types/marketplace";
-
-const conditionBadgeClass = {
-  NEW: "bg-sky-100 text-sky-800",
-  LIKE_NEW: "bg-teal-100 text-teal-800",
-  GOOD: "bg-green-100 text-green-800",
-  FAIR: "bg-rose-100 text-rose-800",
-} as const;
 
 export function ListingCard({ listing }: { listing: MarketplaceListing }) {
   return (
@@ -16,7 +9,7 @@ export function ListingCard({ listing }: { listing: MarketplaceListing }) {
       <ListingImage src={listing.imageUrls?.[0]} alt={listing.title} className="aspect-[4/3] w-full" />
       <div className="flex flex-1 flex-col gap-2 p-3.5">
         <div className="flex items-center justify-between gap-2 text-[11px]">
-          <span className={`shrink-0 rounded-sm px-1.5 py-0.5 font-semibold ${conditionBadgeClass[listing.condition]}`}>{conditionLabel(listing.condition)}</span>
+          <ConditionBadge condition={listing.condition} className="shrink-0 rounded-sm px-1.5 py-0.5 font-semibold" />
           <span className="truncate text-muted-foreground">{listing.category?.name}</span>
         </div>
         <h3 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 group-hover:text-primary">{listing.title}</h3>
