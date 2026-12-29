@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ACCESS_COOKIE } from "@/lib/auth-server";
-import { getMarketplaceApiBaseUrl } from "@/lib/marketplace-server";
+import { ACCESS_COOKIE, getMarketplaceApiBaseUrl } from "@/lib/marketplace-server";
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 
@@ -8,7 +7,7 @@ const UUID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-
 const detail = new RegExp(`^/listings/${UUID}$`);
 const report = new RegExp(`^/listings/${UUID}/reports$`);
 
-// Frontend-only proxy: forwards the existing NestJS endpoints, without adding backend logic.
+
 async function forward(request: NextRequest, { params }: RouteContext) {
   const { path } = await params;
   const endpoint = "/" + path.join("/");
@@ -26,7 +25,7 @@ async function forward(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ message: "Endpoint not found." }, { status: 404 });
   }
 
-  // Only accept same-origin browser writes.
+ 
   if (method !== "GET") {
     const origin = request.headers.get("origin");
     if (origin) {

@@ -1,10 +1,11 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { ACCESS_COOKIE } from "@/lib/auth-server";
 import { errorMessage, type ListingResults, type MarketplaceListing } from "@/types/marketplace";
 import type { User } from "@/types/api";
 
-// Both apps run on the same machine. Keep the NestJS address server-side.
+export const ACCESS_COOKIE = "uniswap_access_token";
+
+
 export function getMarketplaceApiBaseUrl() {
   const address = process.env.API_BASE_URL?.trim() || "http://127.0.0.1:5001";
   const url = new URL(address);
@@ -46,7 +47,7 @@ export const getMarketplaceUser = cache(async (): Promise<User | null> => {
   }
 });
 
-// Public detail returns ACTIVE listings only. /mine also returns sold/reserved items.
+
 export async function findOwnedListing(id: string): Promise<MarketplaceListing | null> {
   let page = 1;
   while (true) {
