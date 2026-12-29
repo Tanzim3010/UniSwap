@@ -129,7 +129,7 @@ export default async function HomePage() {
                     href={user ? "/listings/new" : "/register"}
                     className="inline-flex items-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium text-primary hover:underline"
                   >
-                    {user ? "Post a listing" : "Create AIUB account"}
+                    {user ? "Post a listing" : "Create UniSwap account"}
                   </Link>
                 </div>
               </div>

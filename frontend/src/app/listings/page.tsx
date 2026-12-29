@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search, SlidersHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { ListingCard } from "@/components/marketplace/listing-card";
+import { SortSelect } from "./sort-select";
 import { backendRequest } from "@/lib/marketplace-server";
 import { conditionLabel, type Category, type ListingCondition } from "@/types/api";
 import { CONDITIONS, type ListingResults, type MarketplaceListing, type ListingSort } from "@/types/marketplace";
@@ -102,11 +103,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
               <input name="search" defaultValue={search} maxLength={120} placeholder="Search listings..."
                 aria-label="Search listings" className={`${inputClass} pl-9`} />
             </div>
-            <select name="sort" defaultValue={sort} aria-label="Sort listings" className="col-span-2 row-start-2 h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring sm:w-auto">
-              <option value="newest">Newest first</option>
-              <option value="price_asc">Price: Low to high</option>
-              <option value="price_desc">Price: High to low</option>
-            </select>
+            <SortSelect sort={sort} />
             <button type="submit" aria-label="Search and apply filters" className="col-start-2 row-start-1 inline-flex h-10 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90">
               <Search className="size-4" />
             </button>
@@ -151,8 +148,8 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
               <legend className="sr-only">Price range</legend>
               <p className="mb-2 text-xs font-semibold">Price range (৳)</p>
               <div className="grid grid-cols-2 gap-2">
-                <input name="minPrice" type="number" min="0" step="0.01" defaultValue={minPrice} placeholder="Min" aria-label="Minimum price" className={inputClass} />
-                <input name="maxPrice" type="number" min="0" step="0.01" defaultValue={maxPrice} placeholder="Max" aria-label="Maximum price" className={inputClass} />
+                <input name="minPrice" type="number" min="0" step="0.01" defaultValue={minPrice} placeholder="Min" aria-label="Minimum price" className={`${inputClass} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`} />
+                <input name="maxPrice" type="number" min="0" step="0.01" defaultValue={maxPrice} placeholder="Max" aria-label="Maximum price" className={`${inputClass} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`} />
               </div>
             </fieldset>
 
