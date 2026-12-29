@@ -1,8 +1,9 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { ACCESS_COOKIE } from "@/lib/auth-server";
 import { errorMessage, type ListingResults, type MarketplaceListing } from "@/types/marketplace";
 import type { User } from "@/types/api";
+
+export const ACCESS_COOKIE = "uniswap_access_token";
 
 // Both apps run on the same machine. Keep the NestJS address server-side.
 export function getMarketplaceApiBaseUrl() {

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ACCESS_COOKIE } from "@/lib/auth-server";
-import { getMarketplaceApiBaseUrl } from "@/lib/marketplace-server";
+import { ACCESS_COOKIE, getMarketplaceApiBaseUrl } from "@/lib/marketplace-server";
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 
