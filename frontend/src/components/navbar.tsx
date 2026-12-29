@@ -7,6 +7,7 @@ import { ChevronDown, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useToast } from "@/components/toast-provider";
 import { isAdminRole, type User } from "@/types/api";
+import { apiClient } from "@/lib/api-client";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -42,7 +43,7 @@ export function Navbar({ user }: { user: User | null }) {
 
   async function handleLogout() {
     setMenuOpen(false);
-    await fetch("/api/auth/logout", { method: "POST" });
+    await apiClient.post("/auth/logout");
     showToast("Logged out successfully.");
     router.push("/");
     router.refresh();

@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException } from "@nestjs/common";
+import { Injectable, UnauthorizedException, ConflictException, BadRequestException, HttpStatus, HttpException } from "@nestjs/common";
 import { UsersService } from "../users/users.service";
 import { JwtService } from "@nestjs/jwt";
 import { RegisterDto } from "./dto/register.dto";
@@ -11,6 +11,7 @@ import { Repository } from "typeorm/repository/Repository.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { MoreThan } from "typeorm/find-options/operator/MoreThan.js";
 import { MailService } from "@/src/mails/mail.service";
+import { IsNull } from "typeorm/find-options/operator/IsNull.js";
 
 
 
@@ -161,5 +162,51 @@ export class AuthService {
             console.error('Error while signing in:', error);
             throw error;
         }
+    }
+
+    async resendVerification(emailInput: string){
+        const email = emailInput.trim().toLowerCase();
+        const user = await this.usersService.findByEmail(email);
+
+        if(!user || user.isVerified || user.status === UserStatus.SUSPENDED){
+            return {
+                message: "If an unverified account exists for this email, a new token has been sent.",
+            };
+        }
+
+        const latest = await this.emailVerificationRepository.findOne({
+            where: { userId: user.id },
+            order: { createdAt: 'DESC' },
+        });
+
+        if(latest) {
+            const createdApproxMS = latest.expiresAt.getTime() - 15 * 60 * 1000;
+            const secondssAgo = (Date.now() - createdApproxMS) / 1000;
+
+            if(secondssAgo < 60){
+                throw new HttpException('Please wait before requesting a new verification email.', HttpStatus.TOO_MANY_REQUESTS);
+            }
+        }
+
+        const rawToken = randomBytes(32).toString('hex');
+        const tokenHash = createHash('sha256').update(rawToken).digest('hex');
+        const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+        await this.emailVerificationRepository.delete({ userId: user.id, verifiedAt: IsNull() });
+
+        await this.emailVerificationRepository.save(
+            this.emailVerificationRepository.create({
+                userId: user.id,
+                tokenHash,
+                expiresAt,
+                verifiedAt: null,
+            }),
+        );
+
+        await this.mailService.sendVerificationEmail(email, rawToken);
+
+        return {
+            message: "If an unverified account exists for this email, a new token has been sent.",
+        };
     }
 }

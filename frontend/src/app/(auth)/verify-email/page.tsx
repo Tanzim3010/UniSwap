@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Mail } from "lucide-react";
 import { useToast } from "@/components/toast-provider";
+import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 
 function VerifyEmailForm() {
   const searchParams = useSearchParams();
@@ -17,6 +18,9 @@ function VerifyEmailForm() {
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [resendEmail, setResendEmail] = useState(email);
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
 
   function validate(): string {
     if (token.trim() === "") return "Verification token is required.";
@@ -38,24 +42,46 @@ function VerifyEmailForm() {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/verify-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: token.trim() }),
+      await apiClient.post("/auth/verify-email", {
+        token: token.trim()
       });
-
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setServerError(data?.message || "Invalid or expired verification token.");
-        return;
-      }
-
       setVerified(true);
-      showToast("Email verified! You can log in now.");
-    } catch {
-      setServerError("Unable to reach the server. Please try again.");
+      showToast("Email verified successfully!");
+    } catch (error) {
+      setServerError(getApiErrorMessage(error, "An error occurred while verifying your email."));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleResend() {
+    setServerError("");
+    if (resendEmail.trim() === "") {
+      setServerError("Enter your AIUB email to resend the token.");
+      return;
+    }
+
+    setResending(true);
+    try {
+      const res = await apiClient.post("/auth/resend-verification", {
+        email: resendEmail.trim().toLowerCase(),
+      });
+
+      showToast(res.data?.message || "New verification token sent.");
+      setCooldown(60);
+      const timer = setInterval(() => {
+        setCooldown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } catch (error) {
+      setServerError(getApiErrorMessage(error, "Could not resend token."));
+    } finally {
+      setResending(false);
     }
   }
 
@@ -95,7 +121,7 @@ function VerifyEmailForm() {
         {email ? (
           <>
             We sent a verification token to{" "}
-            <span className="font-medium text-foreground">{email}</span>. Paste
+            <span className="whitespace-nowrap font-medium text-foreground">{email}</span>. Paste
             it below to activate your account (expires in 15 minutes).
           </>
         ) : (
@@ -141,6 +167,55 @@ function VerifyEmailForm() {
           {loading ? "Verifying..." : "Confirm email"}
         </button>
       </form>
+
+      <div className="mt-6 border-t border-border pt-5">
+        {email ? (
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">
+              Didn&apos;t get the token or it expired?
+            </p>
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={resending || cooldown > 0}
+              className="whitespace-nowrap rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-50 cursor-pointer"
+            >
+              {cooldown > 0
+                ? `Resend (${cooldown}s)`
+                : resending
+                  ? "Sending..."
+                  : "Resend token"}
+            </button>
+          </div>
+        ) : (
+          <>
+            <p className="text-xs text-muted-foreground">
+              Didn&apos;t get the token or it expired?
+            </p>
+            <div className="mt-2 flex gap-2">
+              <input
+                type="email"
+                placeholder="22-47812-2@student.aiub.edu"
+                value={resendEmail}
+                onChange={(e) => setResendEmail(e.target.value)}
+                className="flex-1 rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending || cooldown > 0}
+                className="whitespace-nowrap rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-50 cursor-pointer"
+              >
+                {cooldown > 0
+                  ? `Resend (${cooldown}s)`
+                  : resending
+                    ? "Sending..."
+                    : "Resend token"}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
 
       <div className="mt-6 flex items-center justify-between text-xs text-muted-foreground">
         <Link href="/register" className="hover:text-foreground hover:underline">
