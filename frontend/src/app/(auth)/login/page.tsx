@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/toast-provider";
 import { isAdminRole } from "@/types/api";
+import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 
 type Errors = {
     email?: string;
@@ -47,22 +48,15 @@ export default function LoginPage() {
 
         setLoading(true);
         try{
-            const res = await fetch("/api/auth/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+            const res = await apiClient.post("/auth/login", {
+                email: email.trim().toLowerCase(),
+                password,
             });
-
-            const data = await res.json().catch(() => null);
-            if(!res.ok){
-                setServerError(data?.message || "Invalid email or password.");
-                return;
-            }
-            showToast("Welcome back!");
-            router.push(isAdminRole(data?.user?.role) ? "/admin" : "/");
+            showToast("Logged in successfully!");
+            router.push(isAdminRole(res.data?.user?.role) ? "/admin" : "/");
             router.refresh();
-        } catch{
-            setServerError("Unable to reach the server. Please try again later.");
+        } catch(error) {
+            setServerError(getApiErrorMessage(error, "Unable to reach the server. Please try again later."));
         } finally {
             setLoading(false);
         }

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import { registerSchema } from "@/lib/register-schema";
 import { useToast } from "@/components/toast-provider";
+import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 
 
 type Errors = {
@@ -65,28 +66,19 @@ export default function RegisterPage() {
             setLoading(true);
 
             try{
-                const res = await fetch("/api/auth/register", {
-                    method: "POST",
-                    headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({
-                        displayName: displayName.trim(),
-                        email: email.trim(),
-                        password: password.trim(),
-                        confirmPassword,
-                    }),
+                await apiClient.post("/auth/register", {
+                    displayName: displayName.trim(),
+                    email: email.trim().toLowerCase(),
+                    password,
+                    confirmPassword,
                 });
                 
-                const data = await res.json().catch(() => null);
-                if(!res.ok) {
-                    setServerError(data?.message || "An error occurred during registration.");
-                } else {
-                    showToast("Account created! Check your AIUB outlook inbox to verify.");
-                    router.push(
-                      `/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`,
-                    );  
-                }
+                showToast("Account created successfully! Please check your email to verify your account.");
+                router.push(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+                
             } catch (error) {
                 console.error("Error during registration:", error);
+                setServerError(getApiErrorMessage(error, "An error occurred during registration."));
             } finally {
                 setLoading(false);
             }

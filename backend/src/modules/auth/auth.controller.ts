@@ -6,6 +6,7 @@ import { LoginDto } from './dto/login.dto';
 import { HttpCode, HttpStatus } from '@nestjs/common';
 import { ValidationPipe } from '@/common/pipes/validation.pipe';
 import { VerifyEmailDto } from './dto/verify-email.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
 
 @Controller('auth')
 export class AuthController{
@@ -25,5 +26,11 @@ export class AuthController{
     @HttpCode(HttpStatus.OK)
     login(@Body(new ValidationPipe()) dto: LoginDto){
         return this.authService.signIn(dto);
+    }
+
+    @Post('resend-verification')
+    @HttpCode(HttpStatus.OK)
+    resendVerification(@Body(new ValidationPipe()) dto: ResendVerificationDto){
+        return this.authService.resendVerification(dto.email);
     }
 }
