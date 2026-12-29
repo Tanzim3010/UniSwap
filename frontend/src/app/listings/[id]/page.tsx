@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Flag, HandCoins, ShieldCheck, Pencil } from "lucide-react";
+import { ConditionBadge } from "@/components/marketplace/condition-badge";
 import { ListingImage } from "@/components/marketplace/listing-image";
 import { ListingCard } from "@/components/marketplace/listing-card";
 import { useToast } from "@/components/toast-provider";
@@ -191,7 +192,7 @@ export default function ListingDetailsPage() {
 
             <section className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded bg-accent px-2 py-1 font-semibold text-accent-foreground">{conditionLabel(listing.condition)}</span>
+                <ConditionBadge condition={listing.condition} className="rounded px-2 py-1 font-semibold" />
                 <Link href={`/listings?categoryId=${encodeURIComponent(listing.category.id)}`} className="text-muted-foreground hover:text-primary">{listing.category.name}</Link>
               </div>
               <h1 className="mt-2 break-words font-serif text-3xl font-bold tracking-tight">{listing.title}</h1>

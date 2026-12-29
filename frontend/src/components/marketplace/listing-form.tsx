@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useToast } from "@/components/toast-provider";
 import { PageHeader } from "@/components/page-header";
+import { ConditionBadge } from "@/components/marketplace/condition-badge";
 import { ListingImage } from "@/components/marketplace/listing-image";
 import { marketplaceApi, MarketplaceError } from "@/lib/marketplace-api";
 import { conditionLabel, type Category, type ListingCondition, type ListingStatus } from "@/types/api";
@@ -207,7 +208,7 @@ export function ListingForm({ categories, listing }: { categories: Category[]; l
               <ListingImage src={listing?.imageUrls?.[0]} alt={title || "Listing preview"} className="aspect-[4/3]" />
               <div className="space-y-2 p-4">
                 <div className="flex justify-between gap-2 text-xs">
-                  {condition && <span className="rounded bg-accent px-2 py-1 font-medium text-accent-foreground">{conditionLabel(condition)}</span>}
+                  {condition && <ConditionBadge condition={condition} className="rounded px-2 py-1 font-medium" />}
                   <span className="text-muted-foreground">{selectedCategory?.name}</span>
                 </div>
                 <h3 className="break-words text-sm font-semibold">{title || "Listing title"}</h3>
