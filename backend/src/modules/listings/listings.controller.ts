@@ -22,10 +22,14 @@ import {
   UpdateListingDto,
 } from "@/modules/listings/dto/listing.dto";
 import { ListingsService } from "@/modules/listings/listings.service";
+import { UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { memoryStorage } from "multer";
+import { ImageKitService } from "@/modules/listings/imagekit.service";
 
 @Controller("listings")
 export class ListingsController {
-  constructor(private readonly listingsService: ListingsService) {}
+  constructor(private readonly listingsService: ListingsService, private readonly imageKitService: ImageKitService) {}
 
   @Get()
   findAll(@Query(new ValidationPipe()) query: ListListingsQueryDto) {
@@ -39,6 +43,19 @@ export class ListingsController {
     @Query(new ValidationPipe()) query: ListListingsQueryDto,
   ) {
     return this.listingsService.findMine(user.id, query);
+  }
+
+  @Post("upload-image")
+  @UseGuards(JwtGuard)
+  @UseInterceptors(
+    FileInterceptor("file", {
+      storage: memoryStorage(),
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  async uploadImage(@UploadedFile() file?: Express.Multer.File) {
+    const url = await this.imageKitService.uploadListingImage(file);
+    return { url };
   }
 
   @Get(":id")

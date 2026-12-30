@@ -29,6 +29,7 @@
     "seeder:refresh:dev": "ts-node -r tsconfig-paths/register src/seeder --refresh"
   },
   "dependencies": {
+    "@imagekit/nodejs": "^7.15.0",
     "@nest-lab/throttler-storage-redis": "^1.1.0",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/bull": "^11.0.4",
