@@ -9,11 +9,6 @@ import { useToast } from "@/components/toast-provider";
 import { isAdminRole, type User } from "@/types/api";
 import { apiClient } from "@/lib/api-client";
 
-const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/listings", label: "Browse Listings" },
-  { href: "/categories", label: "Categories" },
-];
 
 function getInitials(name: string) {
   return name
@@ -25,6 +20,15 @@ function getInitials(name: string) {
 }
 
 export function Navbar({ user }: { user: User | null }) {
+
+  const navLinks = [
+    { href: "/", label: "Home" },
+    { href: "/listings", label: "Browse Listings" },
+    user
+      ? { href: "/my/listings", label: "My Listings" }
+      : { href: "/how-it-works", label: "How it works" },
+  ];
+
   const pathname = usePathname();
   const router = useRouter();
   const { showToast } = useToast();
@@ -66,7 +70,7 @@ export function Navbar({ user }: { user: User | null }) {
           </Link>
 
           <nav className="hidden items-center gap-6 md:flex">
-            {NAV_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const active =
                 link.href === "/"
                   ? pathname === "/"
@@ -119,7 +123,7 @@ export function Navbar({ user }: { user: User | null }) {
                   <Link
                     href="/my/listings"
                     onClick={() => setMenuOpen(false)}
-                    className="block px-3.5 py-2 text-sm text-foreground hover:bg-muted"
+                    className="block px-3.5 py-2 text-sm text-foreground hover:bg-muted md:hidden"
                   >
                     My Listings
                   </Link>
