@@ -23,6 +23,7 @@ export interface ListingInput {
   condition: ListingCondition;
   categoryId: string;
   location: string | null;
+  imageUrls?: string[];
   status?: ListingStatus;
 }
 
