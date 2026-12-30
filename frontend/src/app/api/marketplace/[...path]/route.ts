@@ -6,6 +6,13 @@ type RouteContext = { params: Promise<{ path: string[] }> };
 const UUID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const detail = new RegExp(`^/listings/${UUID}$`);
 const report = new RegExp(`^/listings/${UUID}/reports$`);
+const adminUsers = /^\/admin\/users$/;
+const adminUserDetail = new RegExp(`^/admin/users/${UUID}$`);
+const adminUserAction = new RegExp(`^/admin/users/${UUID}/(?:activate|suspend)$`);
+const adminReports = /^\/admin\/reports$/;
+const adminReportDetail = new RegExp(`^/admin/reports/${UUID}$`);
+const adminReportResolve = new RegExp(`^/admin/reports/${UUID}/resolve$`);
+const adminListing = new RegExp(`^/admin/listings/${UUID}$`);
 
 
 async function forward(request: NextRequest, { params }: RouteContext) {
@@ -17,9 +24,21 @@ async function forward(request: NextRequest, { params }: RouteContext) {
     (endpoint === "/categories" || endpoint === "/listings" || detail.test(endpoint));
 
   const isProtected =
-    (method === "GET" && (endpoint === "/users/me" || endpoint === "/listings/mine")) ||
+    (method === "GET" && (
+      endpoint === "/users/me" ||
+      endpoint === "/listings/mine" ||
+      adminUsers.test(endpoint) ||
+      adminUserDetail.test(endpoint) ||
+      adminReports.test(endpoint) ||
+      adminReportDetail.test(endpoint)
+    )) ||
     (method === "POST" && (endpoint === "/listings" || endpoint === "/offers" || report.test(endpoint))) ||
-    (["PATCH", "DELETE"].includes(method) && detail.test(endpoint));
+    (method === "PATCH" && (
+      detail.test(endpoint) ||
+      adminUserAction.test(endpoint) ||
+      adminReportResolve.test(endpoint)
+    )) ||
+    (method === "DELETE" && (detail.test(endpoint) || adminListing.test(endpoint)));
 
   if (!isPublic && !isProtected) {
     return NextResponse.json({ message: "Endpoint not found." }, { status: 404 });

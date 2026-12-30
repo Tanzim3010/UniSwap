@@ -17,6 +17,26 @@ export interface User {
     updatedAt: string;
 }
 
+export interface MarketplaceReport {
+    id: string;
+    reason: string;
+    description: string | null;
+    status: ReportStatus;
+    moderation_note: string | null;
+    reviewed_at: string | null;
+    created_at: string;
+    reporter: Pick<User, "id" | "displayName" | "email">;
+    listing: {
+        id: string;
+        title: string;
+        description: string | null;
+        status: ListingStatus;
+        createdAt: string;
+    } | null;
+    reported_user: Pick<User, "id" | "displayName" | "email" | "status"> | null;
+    reviewer: Pick<User, "id" | "displayName" | "email"> | null;
+}
+
 export interface Category{
     id: string;
     name: string;
