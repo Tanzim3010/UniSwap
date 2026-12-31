@@ -9,6 +9,7 @@ const report = new RegExp(`^/listings/${UUID}/reports$`);
 const adminUsers = /^\/admin\/users$/;
 const adminListings = /^\/admin\/listings$/;
 const adminCategories = /^\/admin\/categories$/;
+const categoryDetail = new RegExp(`^/categories/${UUID}$`);
 const adminUserDetail = new RegExp(`^/admin/users/${UUID}$`);
 const adminUserAction = new RegExp(`^/admin/users/${UUID}/(?:activate|suspend)$`);
 const adminReports = /^\/admin\/reports$/;
@@ -39,6 +40,7 @@ async function forward(request: NextRequest, { params }: RouteContext) {
     (method === "POST" && (endpoint === "/listings" || endpoint === "/categories" || endpoint === "/offers" || report.test(endpoint))) ||
     (method === "PATCH" && (
       detail.test(endpoint) ||
+      categoryDetail.test(endpoint) ||
       adminUserAction.test(endpoint) ||
       adminReportResolve.test(endpoint)
     )) ||

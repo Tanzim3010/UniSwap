@@ -198,10 +198,10 @@ export default async function HomePage() {
           <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
             <div className="flex items-center justify-between gap-4">
               <h2 className="font-serif text-2xl font-bold text-foreground">
-                Browse by category
+                Browse listings by category
               </h2>
               <Link
-                href="/categories"
+                href="/listings"
                 className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
               >
                 All categories

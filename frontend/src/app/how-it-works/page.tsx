@@ -317,10 +317,10 @@ export default async function HowItWorksPage() {
               ))}
             </div>
             <Link
-              href="/categories"
+              href="/listings"
               className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
             >
-              Explore categories
+              Browse listings
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -495,10 +495,10 @@ export default async function HowItWorksPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/categories"
+                href="/listings"
                 className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
               >
-                Browse Categories
+                Browse Listings
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link

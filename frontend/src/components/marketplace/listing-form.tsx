@@ -215,7 +215,7 @@ export function ListingForm({ categories, listing }: { categories: Category[]; l
           <label className="block text-sm font-medium">
             Description <span className="text-accent-foreground">*</span>
             <textarea value={description} onChange={(event) => setDescription(event.target.value)} required maxLength={10000} rows={5}
-              placeholder="Describe the item, its condition, and anything buyers should know..." className={`${inputClass} resize-y`} />
+              placeholder="Describe the item, its condition, and anything buyers should know..." className={`${inputClass} w-full min-w-0 max-w-full resize-none`} />
             <span className="block text-right text-xs font-normal text-muted-foreground">{description.length}/10,000</span>
           </label>
 

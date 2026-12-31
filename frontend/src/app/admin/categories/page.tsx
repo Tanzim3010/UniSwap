@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { backendRequest } from "@/lib/marketplace-server";
 import type { Category } from "@/types/api";
@@ -43,6 +43,7 @@ export default async function AdminCategoriesPage() {
                 <th className="px-4 py-3 font-medium">Slug</th>
                 <th className="px-4 py-3 font-medium">Description</th>
                 <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -65,6 +66,11 @@ export default async function AdminCategoriesPage() {
                     >
                       {category.isActive ? "Active" : "Inactive"}
                     </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link href={`/admin/categories/${category.id}/edit`} className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
+                      <Pencil className="size-3.5" />Edit
+                    </Link>
                   </td>
                 </tr>
               ))}

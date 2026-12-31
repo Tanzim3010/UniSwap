@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { CheckCircle2, ChevronLeft, Flag, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { DataNotice, inputClass, primaryClass, secondaryClass } from "@/components/account/account-ui";
@@ -24,9 +24,36 @@ export default function SubmitReportPage() {
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const { showToast } = useToast();
+  const lockedToUser = !!reportedUserId && !listingId;
+  const [verifiedUserId, setVerifiedUserId] = useState("");
+  const checkingTarget = lockedToUser && verifiedUserId !== reportedUserId;
+
+  useEffect(() => {
+    if (!lockedToUser) return;
+    let active = true;
+    accountApi<{ id: string }>("/users/me")
+      .then((currentUser) => {
+        if (active && currentUser.id === reportedUserId) {
+          setError("You cannot report yourself.");
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Unable to verify the report target.");
+          setVerifiedUserId(reportedUserId);
+        }
+      })
+      .finally(() => {
+        if (active) setVerifiedUserId(reportedUserId);
+      });
+    return () => {
+      active = false;
+    };
+  }, [lockedToUser, reportedUserId]);
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (error) return;
     if (!UUID.test(id.trim())) {
       setError("Enter a valid listing or user ID.");
       return;
@@ -73,18 +100,22 @@ export default function SubmitReportPage() {
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block space-y-2 text-sm font-medium">
                 <span>Report type</span>
-                <select className={inputClass} value={target} onChange={(event) => {
-                  const next = event.target.value as "listing" | "user";
-                  setTarget(next);
-                  setId(next === "listing" ? listingId : reportedUserId);
-                }}>
-                  <option value="listing">Listing</option>
-                  <option value="user">User</option>
-                </select>
+                {lockedToUser ? (
+                  <input className={inputClass} value="User" readOnly />
+                ) : (
+                  <select className={inputClass} value={target} onChange={(event) => {
+                    const next = event.target.value as "listing" | "user";
+                    setTarget(next);
+                    setId(next === "listing" ? listingId : reportedUserId);
+                  }}>
+                    <option value="listing">Listing</option>
+                    <option value="user">User</option>
+                  </select>
+                )}
               </label>
               <label className="block space-y-2 text-sm font-medium">
                 <span>{target === "listing" ? "Listing ID" : "Reported user ID"}</span>
-                <input className={inputClass} value={id} onChange={(event) => setId(event.target.value)} placeholder="Enter the UUID" required />
+                <input className={inputClass} value={id} readOnly={lockedToUser} onChange={(event) => setId(event.target.value)} placeholder="Enter the UUID" required />
               </label>
             </div>
             <label className="block space-y-2 text-sm font-medium">
@@ -96,12 +127,12 @@ export default function SubmitReportPage() {
             </label>
             <label className="block space-y-2 text-sm font-medium">
               <span>Details <span className="font-normal text-muted-foreground">(optional)</span></span>
-              <textarea rows={6} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Tell us more about the issue..." className="w-full resize-y rounded-md border border-input bg-card p-3 text-sm focus-visible:outline-2 focus-visible:outline-ring" />
+              <textarea rows={6} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Tell us more about the issue..." className="w-full min-w-0 max-w-full resize-none rounded-md border border-input bg-card p-3 text-sm focus-visible:outline-2 focus-visible:outline-ring" />
             </label>
             {error && <DataNotice error={error} />}
             <div className="flex flex-wrap justify-end gap-2 border-t pt-5">
               <Link href="/listings" className={secondaryClass}>Cancel</Link>
-              <button type="submit" disabled={saving} className={primaryClass}><Flag className="size-4" />{saving ? "Submitting..." : "Submit report"}</button>
+              <button type="submit" disabled={saving || checkingTarget || !!error} className={primaryClass}><Flag className="size-4" />{saving ? "Submitting..." : "Submit report"}</button>
             </div>
           </form>
         )}
