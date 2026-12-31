@@ -40,7 +40,15 @@ export function AdminRedirect({ to }: { to: string }) {
   );
 }
 
-export function AdminHeader({ user }: { user: Pick<User, "displayName"> }) {
+export function AdminHeader({
+  user,
+  showLogout = true,
+  showProfile = true,
+}: {
+  user: Pick<User, "displayName">;
+  showLogout?: boolean;
+  showProfile?: boolean;
+}) {
   const router = useRouter();
   const { showToast } = useToast();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -78,26 +86,30 @@ export function AdminHeader({ user }: { user: Pick<User, "displayName"> }) {
           <span className="hidden max-w-36 truncate text-sm text-muted-foreground sm:inline">
             {user.displayName}
           </span>
-          <Link
-            href="/profile"
-            aria-label="Profile"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            <UserRound aria-hidden="true" />
-            <span className="hidden sm:inline">Profile</span>
-          </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={loggingOut}
-            onClick={() => void logout()}
-          >
-            <LogOut aria-hidden="true" />
-            <span className="hidden sm:inline">
-              {loggingOut ? "Logging out..." : "Log out"}
-            </span>
-          </Button>
+          {showProfile && (
+            <Link
+              href="/profile"
+              aria-label="Profile"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              <UserRound aria-hidden="true" />
+              <span className="hidden sm:inline">Profile</span>
+            </Link>
+          )}
+          {showLogout && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={loggingOut}
+              onClick={() => void logout()}
+            >
+              <LogOut aria-hidden="true" />
+              <span className="hidden sm:inline">
+                {loggingOut ? "Logging out..." : "Log out"}
+              </span>
+            </Button>
+          )}
         </div>
       </div>
     </header>
