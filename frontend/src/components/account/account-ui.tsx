@@ -23,9 +23,11 @@ export const inputClass =
 
 export function Avatar({
   name,
+  src,
   large = false,
 }: {
   name: string;
+  src?: string | null;
   large?: boolean;
 }) {
   const initials = name
@@ -35,12 +37,23 @@ export function Avatar({
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
+  const sizeClass = large ? "size-16 text-lg" : "size-9 text-sm";
+
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={`${name}'s profile photo`}
+        referrerPolicy="no-referrer"
+        className={`${sizeClass} shrink-0 rounded-full border border-border object-cover`}
+      />
+    );
+  }
+
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-secondary font-medium text-secondary-foreground ${
-        large ? "size-12 text-base" : "size-9 text-sm"
-      }`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-secondary font-medium text-secondary-foreground ${sizeClass}`}
     >
       {initials || "?"}
     </span>

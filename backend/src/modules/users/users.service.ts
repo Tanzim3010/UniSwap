@@ -115,6 +115,10 @@ export class UsersService {
         user.displayName = data.displayName;
       }
 
+      if (data.avatarUrl !== undefined) {
+        user.avatarUrl = data.avatarUrl;
+      }
+
       if (data.currentPassword !== undefined || data.newPassword !== undefined) {
         if (!data.currentPassword || !data.newPassword) {
           throw new BadRequestException(
