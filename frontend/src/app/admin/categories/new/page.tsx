@@ -9,7 +9,7 @@ import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import type { Category } from "@/types/api";
 
 const inputClass =
-  "mt-1.5 w-full rounded-md border border-input bg-card px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-ring";
+  "mt-1.5 w-full min-w-0 max-w-full rounded-md border border-input bg-card px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-ring";
 
 export default function NewCategoryPage() {
   const router = useRouter();
@@ -85,7 +85,7 @@ export default function NewCategoryPage() {
             rows={4}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            className={inputClass}
+            className={`${inputClass} w-full min-w-0 max-w-full resize-none`}
           />
         </label>
         {error && (

@@ -73,6 +73,16 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
     return `/listings?${next}`;
   }
 
+  function categoryLink(nextCategoryId: string) {
+    const next = new URLSearchParams({ sort });
+    if (search) next.set("search", search);
+    if (nextCategoryId) next.set("categoryId", nextCategoryId);
+    if (minPrice) next.set("minPrice", minPrice);
+    if (maxPrice) next.set("maxPrice", maxPrice);
+    conditions.forEach((condition) => next.append("condition", condition));
+    return `/listings?${next}`;
+  }
+
   let results: ListingResults | null = null;
   let error = "";
   const categoriesPromise = backendRequest<Category[]>("/categories")
@@ -112,6 +122,22 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
           </div>
         } />
 
+        <nav aria-label="Listing categories" className="-mx-4 mt-5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+          <div className="flex w-max min-w-full gap-2">
+            <Link href={categoryLink("")} aria-current={!categoryId ? "page" : undefined}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${!categoryId ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary hover:text-primary"}`}>
+              All Categories
+            </Link>
+            {categories.map((category) => (
+              <Link key={category.id} href={categoryLink(category.id)} aria-current={categoryId === category.id ? "page" : undefined}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${categoryId === category.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary hover:text-primary"}`}>
+                {category.name}
+              </Link>
+            ))}
+          </div>
+          {categoryError && <p className="mt-2 text-xs text-destructive">{categoryError}</p>}
+        </nav>
+
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
           <input id="mobile-filters" type="checkbox" className="peer sr-only lg:hidden" />
           <label htmlFor="mobile-filters" className="flex cursor-pointer items-center justify-center gap-2 rounded-md border bg-card px-3 py-2 text-sm font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-ring lg:hidden">
@@ -124,18 +150,6 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
             </div>
 
             <fieldset className="mt-5 space-y-2.5">
-              <legend className="mb-2 text-xs font-semibold text-foreground">Category</legend>
-              <label className="flex cursor-pointer items-center gap-2 text-sm"><input className="accent-primary" type="radio" name="categoryId" value="" defaultChecked={!categoryId} /> All categories</label>
-              {categories.map((category) => (
-                <label key={category.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <input className="accent-primary" type="radio" name="categoryId" value={category.id} defaultChecked={categoryId === category.id} />
-                  {category.name}
-                </label>
-              ))}
-              {categoryError && <p className="text-xs text-destructive">{categoryError}</p>}
-            </fieldset>
-
-            <fieldset className="mt-5 space-y-2.5 border-t pt-4">
               <legend className="sr-only">Condition</legend>
               <p className="text-xs font-semibold">Condition</p>
               {CONDITIONS.map((condition) => (

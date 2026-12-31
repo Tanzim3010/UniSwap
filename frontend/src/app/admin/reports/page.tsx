@@ -362,7 +362,7 @@ export default function ReportsPage() {
                   rows={2}
                   value={moderationNote}
                   onChange={(event) => setModerationNote(event.target.value)}
-                  className="resize-y rounded-md border border-input bg-background px-3 py-2 font-normal text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full min-w-0 max-w-full resize-none rounded-md border border-input bg-background px-3 py-2 font-normal text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </label>
               <button

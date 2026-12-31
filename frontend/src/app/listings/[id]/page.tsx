@@ -12,7 +12,7 @@ import { marketplaceApi, MarketplaceError } from "@/lib/marketplace-api";
 import { conditionLabel, type User } from "@/types/api";
 import { listingDate, listingPrice, type ListingResults, type MarketplaceListing } from "@/types/marketplace";
 
-const inputClass = "mt-1.5 w-full rounded-md border border-input bg-card px-3 py-2 text-sm";
+const inputClass = "mt-1.5 w-full min-w-0 max-w-full rounded-md border border-input bg-card px-3 py-2 text-sm";
 
 export default function ListingDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -206,7 +206,14 @@ export default function ListingDetailsPage() {
               <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 border-y py-5 text-sm">
                 <div><dt className="text-xs text-muted-foreground">Condition</dt><dd className="mt-1 font-medium">{conditionLabel(listing.condition)}</dd></div>
                 <div><dt className="text-xs text-muted-foreground">Listed on</dt><dd className="mt-1 font-medium">{listingDate(listing.createdAt)}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">Seller</dt><dd className="mt-1 break-words font-medium">{listing.seller.displayName}</dd></div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Seller</dt>
+                  <dd className="mt-1 min-w-0">
+                    <Link href={`/profile/${encodeURIComponent(listing.seller.id)}`} className="block break-words font-medium hover:text-primary hover:underline">
+                      {listing.seller.displayName}
+                    </Link>
+                  </dd>
+                </div>
                 <div><dt className="text-xs text-muted-foreground">Meetup location</dt><dd className="mt-1 break-words font-medium">{listing.location || "Not specified"}</dd></div>
               </dl>
 
@@ -227,10 +234,10 @@ export default function ListingDetailsPage() {
                 <form onSubmit={submitOffer} className="mt-3 space-y-3 rounded-lg border bg-card p-4">
                   <h2 className="font-serif text-lg font-semibold">Make an offer</h2>
                   <label className="block text-sm font-medium">Offered price (৳, optional)
-                    <input type="number" min="0.01" max="99999999.99" step="0.01" value={offerPrice} onChange={(event) => setOfferPrice(event.target.value)} className={inputClass} placeholder="Enter an amount" />
+                    <input type="number" min="0.01" max="99999999.99" step="0.01" value={offerPrice} onChange={(event) => setOfferPrice(event.target.value)} className={`${inputClass} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`} placeholder="Enter an amount" />
                   </label>
                   <label className="block text-sm font-medium">Message (optional)
-                    <textarea rows={3} value={message} onChange={(event) => setMessage(event.target.value)} className={inputClass} placeholder="Send a message to the seller" />
+                    <textarea rows={3} value={message} onChange={(event) => setMessage(event.target.value)} className={`${inputClass} w-full min-w-0 max-w-full resize-none`} placeholder="Send a message to the seller" />
                   </label>
                   {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
                   <div className="flex justify-end gap-2">
@@ -253,7 +260,7 @@ export default function ListingDetailsPage() {
                     </select>
                   </label>
                   <label className="block text-sm font-medium">Additional details (optional)
-                    <textarea rows={3} value={reportDescription} onChange={(event) => setReportDescription(event.target.value)} className={inputClass} />
+                    <textarea rows={3} value={reportDescription} onChange={(event) => setReportDescription(event.target.value)} className={`${inputClass} w-full min-w-0 max-w-full resize-none`} />
                   </label>
                   {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
                   <div className="flex justify-end gap-2">
