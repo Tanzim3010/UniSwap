@@ -5,6 +5,7 @@ import {
     Delete,
     Param,
     ParseUUIDPipe,
+    Query,
     UseGuards,
 } from "@nestjs/common";
 
@@ -13,6 +14,8 @@ import { Roles } from "@/common/decorators/roles.decorator";
 import { Role } from "@/common/enums/role.enum";
 import { JwtGuard } from "@/common/guard/jwt.guard";
 import { RolesGuard } from "@/common/guard/roles.guard";
+import { ValidationPipe } from "@/common/pipes/validation.pipe";
+import { ListListingsQueryDto } from "@/modules/listings/dto/list-listings-query.dto";
 
 
 @Controller('admin')
@@ -26,6 +29,16 @@ export class AdminController {
     @Get('users')
     getAllUsers() {
         return this.adminService.getAllUsers();
+    }
+
+    @Get('categories')
+    getAllCategories() {
+        return this.adminService.getAllCategories();
+    }
+
+    @Get('listings')
+    getAllListings(@Query(new ValidationPipe()) query: ListListingsQueryDto) {
+        return this.adminService.getAllListings(query);
     }
 
     @Get('users/:id')

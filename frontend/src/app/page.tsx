@@ -13,7 +13,7 @@ import { Footer } from "@/components/footer";
 import { ListingCard } from "@/components/marketplace/listing-card";
 import { getApiBaseUrl } from "@/lib/auth-server";
 import { getCurrentUser } from "@/lib/session-server";
-import type { Category } from "@/types/api";
+import { isAdminRole, type Category } from "@/types/api";
 import type { MarketplaceListing } from "@/types/marketplace";
 
 export const instant = false;
@@ -125,12 +125,14 @@ export default async function HomePage() {
                     Browse listings
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <Link
-                    href={user ? "/listings/new" : "/register"}
-                    className="inline-flex items-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium text-primary hover:underline"
-                  >
-                    {user ? "Post a listing" : "Create UniSwap account"}
-                  </Link>
+                  {(!user || !isAdminRole(user.role)) && (
+                    <Link
+                      href={user ? "/listings/new" : "/register"}
+                      className="inline-flex items-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium text-primary hover:underline"
+                    >
+                      {user ? "Post a listing" : "Create UniSwap account"}
+                    </Link>
+                  )}
                 </div>
               </div>
 
@@ -260,12 +262,14 @@ export default async function HomePage() {
                 Be the first AIUB student to list a textbook, calculator, or lab
                 item.
               </p>
-              <Link
-                href={user ? "/listings/new" : "/register"}
-                className="mt-5 inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-              >
-                {user ? "Post the first listing" : "Join UniSwap"}
-              </Link>
+              {(!user || !isAdminRole(user.role)) && (
+                <Link
+                  href={user ? "/listings/new" : "/register"}
+                  className="mt-5 inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                >
+                  {user ? "Post the first listing" : "Join UniSwap"}
+                </Link>
+              )}
             </div>
           )}
         </section>

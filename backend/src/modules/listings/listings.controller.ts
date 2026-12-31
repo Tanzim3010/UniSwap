@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   ParseUUIDPipe,
@@ -26,6 +27,7 @@ import { UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { memoryStorage } from "multer";
 import { ImageKitService } from "@/modules/listings/imagekit.service";
+import { Role } from "@/common/enums/role.enum";
 
 @Controller("listings")
 export class ListingsController {
@@ -69,6 +71,9 @@ export class ListingsController {
     @CurrentUser() user: AuthUser,
     @Body(new ValidationPipe()) dto: CreateListingDto,
   ) {
+    if (user.roles.some((role) => role === Role.ADMIN || role === Role.SUPER_ADMIN)) {
+      throw new ForbiddenException("Administrators cannot create listings.");
+    }
     return this.listingsService.create(user.id, dto);
   }
 

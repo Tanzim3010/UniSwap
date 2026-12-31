@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BarChart3,
   Flag,
   LogOut,
-  Plus,
+  PackageSearch,
   ShieldCheck,
+  Tags,
   Users,
+  UserRound,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -20,8 +22,23 @@ import type { User } from "@/types/api";
 const links = [
   { href: "/admin/statistics", label: "Overview", icon: BarChart3 },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/listings", label: "Listings", icon: PackageSearch },
   { href: "/admin/reports", label: "Reports", icon: Flag },
 ];
+
+export function AdminRedirect({ to }: { to: string }) {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace(to);
+  }, [router, to]);
+
+  return (
+    <p role="status" className="p-6 text-sm text-muted-foreground">
+      Redirecting...
+    </p>
+  );
+}
 
 export function AdminHeader({ user }: { user: Pick<User, "displayName"> }) {
   const router = useRouter();
@@ -57,17 +74,18 @@ export function AdminHeader({ user }: { user: Pick<User, "displayName"> }) {
         </Link>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/admin/categories/new"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            <Plus aria-hidden="true" />
-            New category
-          </Link>
           <ThemeToggle />
           <span className="hidden max-w-36 truncate text-sm text-muted-foreground sm:inline">
             {user.displayName}
           </span>
+          <Link
+            href="/profile"
+            aria-label="Profile"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            <UserRound aria-hidden="true" />
+            <span className="hidden sm:inline">Profile</span>
+          </Link>
           <Button
             type="button"
             variant="ghost"
@@ -88,6 +106,7 @@ export function AdminHeader({ user }: { user: Pick<User, "displayName"> }) {
 
 export function AdminNavigation() {
   const pathname = usePathname();
+  const categoryRouteActive = pathname.startsWith("/admin/categories");
 
   return (
     <aside className="border-b border-border bg-card md:min-h-[calc(100vh-4rem)] md:w-64 md:shrink-0 md:border-b-0 md:border-r">
@@ -110,6 +129,20 @@ export function AdminNavigation() {
             </Link>
           );
         })}
+        <div className="min-w-max">
+          <Link
+            href="/admin/categories"
+            aria-current={categoryRouteActive ? "page" : undefined}
+            className={`flex w-full items-center justify-start gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+              categoryRouteActive
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <Tags aria-hidden="true" className="size-4" />
+            Categories
+          </Link>
+        </div>
       </nav>
     </aside>
   );

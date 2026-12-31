@@ -149,7 +149,7 @@ export function MyListingsClient({
           No listings posted yet
         </h2>
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-          Have a textbook, calculator, or lab item you don't need anymore?
+          Have a textbook, calculator, or lab item you don&apos;t need anymore?
           List it for fellow AIUB students.
         </p>
         <Link

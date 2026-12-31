@@ -25,8 +25,6 @@ const statusLabels: Record<UserStatus, string> = {
   PENDING: "Pending",
 };
 
-const primaryClass =
-  "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50";
 const secondaryClass =
   "rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50";
 
@@ -127,7 +125,7 @@ export default function UsersPage() {
     setBusy(true);
     setActionError("");
     try {
-      await apiClient.patch(`/marketplace/admin/users/${confirm.id}/${action}`);
+      await apiClient.patch(`/marketplace/admin/users/${confirm.id}/${action}`, {});
       setConfirm(null);
       setSelected(null);
       await reload();
@@ -295,7 +293,7 @@ export default function UsersPage() {
         )}
 
         {currentUserError && <AdminDataNotice error={currentUserError} />}
-        {actionError && <AdminDataNotice error={actionError} />}
+        {actionError && !confirm && <AdminDataNotice error={actionError} />}
         {selected && (
           <section
             aria-label="User details"
@@ -344,39 +342,59 @@ export default function UsersPage() {
         )}
 
         {confirm && (
-          <section
-            aria-label="Confirm status change"
-            className="rounded-lg border bg-card p-5"
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-status-title"
+            aria-describedby="confirm-status-description"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           >
-            <h2 className="font-serif text-xl font-semibold">
-              {confirm.status === "ACTIVE" ? "Suspend user?" : "Activate user?"}
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Change the account status of <strong>{confirm.displayName}</strong>{" "}
-              ({confirm.email})?
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setConfirm(null);
-                  setActionError("");
-                }}
-                className={secondaryClass}
+            <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-lg">
+              <h2
+                id="confirm-status-title"
+                className="font-serif text-xl font-semibold"
               >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void changeStatus()}
-                className={primaryClass}
+                {confirm.status === "ACTIVE" ? "Suspend user?" : "Activate user?"}
+              </h2>
+              <p
+                id="confirm-status-description"
+                className="mt-2 text-sm text-muted-foreground"
               >
-                {busy ? "Updating..." : "Confirm"}
-              </button>
+                Change the account status of <strong>{confirm.displayName}</strong>{" "}
+                ({confirm.email})?
+              </p>
+              {actionError && (
+                <p role="alert" className="mt-3 text-sm text-destructive">
+                  {actionError}
+                </p>
+              )}
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirm(null);
+                    setActionError("");
+                  }}
+                  className={secondaryClass}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void changeStatus()}
+                  className={`rounded-md px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50 ${
+                    confirm.status === "ACTIVE"
+                      ? "bg-destructive"
+                      : "bg-primary"
+                  }`}
+                >
+                  {busy ? "Updating..." : "Confirm"}
+                </button>
+              </div>
             </div>
-          </section>
+          </div>
         )}
       </div>
     </>

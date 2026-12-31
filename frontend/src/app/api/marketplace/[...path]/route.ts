@@ -7,6 +7,8 @@ const UUID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-
 const detail = new RegExp(`^/listings/${UUID}$`);
 const report = new RegExp(`^/listings/${UUID}/reports$`);
 const adminUsers = /^\/admin\/users$/;
+const adminListings = /^\/admin\/listings$/;
+const adminCategories = /^\/admin\/categories$/;
 const adminUserDetail = new RegExp(`^/admin/users/${UUID}$`);
 const adminUserAction = new RegExp(`^/admin/users/${UUID}/(?:activate|suspend)$`);
 const adminReports = /^\/admin\/reports$/;
@@ -27,12 +29,14 @@ async function forward(request: NextRequest, { params }: RouteContext) {
     (method === "GET" && (
       endpoint === "/users/me" ||
       endpoint === "/listings/mine" ||
+      adminListings.test(endpoint) ||
+      adminCategories.test(endpoint) ||
       adminUsers.test(endpoint) ||
       adminUserDetail.test(endpoint) ||
       adminReports.test(endpoint) ||
       adminReportDetail.test(endpoint)
     )) ||
-    (method === "POST" && (endpoint === "/listings" || endpoint === "/offers" || report.test(endpoint))) ||
+    (method === "POST" && (endpoint === "/listings" || endpoint === "/categories" || endpoint === "/offers" || report.test(endpoint))) ||
     (method === "PATCH" && (
       detail.test(endpoint) ||
       adminUserAction.test(endpoint) ||

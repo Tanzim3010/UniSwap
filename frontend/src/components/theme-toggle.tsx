@@ -1,22 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
-export function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+function subscribeToTheme(callback: () => void) {
+  window.addEventListener("uniswap-theme-change", callback);
+  return () => window.removeEventListener("uniswap-theme-change", callback);
+}
 
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerThemeSnapshot() {
+  return false;
+}
+
+export function ThemeToggle() {
+  const dark = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
 
   function toggleTheme() {
     const nextDark = !dark;
-    setDark(nextDark);
     document.documentElement.classList.toggle("dark", nextDark);
     try {
       localStorage.setItem("uniswap_theme", nextDark ? "dark" : "light");
     } catch {}
+    window.dispatchEvent(new Event("uniswap-theme-change"));
   }
 
   return (
