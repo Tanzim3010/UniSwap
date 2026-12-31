@@ -5,6 +5,7 @@ import {
     MaxLength,
     MinLength,
     ValidateIf,
+    IsUrl,
 } from "class-validator";
 
 
@@ -26,4 +27,9 @@ export class UpdateUserDto {
     @MinLength(8)
     @MaxLength(100)
     newPassword?: string;
+
+
+    @ValidateIf((_obj, value) => value !== undefined && value !== null)
+    @IsUrl({ protocols: ["http", "https"], require_protocol: true })
+    avatarUrl?: string | null;
 }

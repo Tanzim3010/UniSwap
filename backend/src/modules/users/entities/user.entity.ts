@@ -26,6 +26,9 @@ export class User {
     @Column({ name: 'display_name' })
     displayName!: string;
 
+    @Column({ name: 'avatar_url', type: 'text', nullable: true })
+    avatarUrl!: string | null;
+
     @Column({ type: 'enum', enum: Role, default: Role.USER })
     role!: Role;
 

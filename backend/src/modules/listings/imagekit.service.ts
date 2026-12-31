@@ -19,7 +19,7 @@ export class ImageKitService {
     }
   }
 
-  async uploadListingImage(file?: Express.Multer.File): Promise<string> {
+  async uploadListingImage(file?: Express.Multer.File, folder = "/uniswap/listings",): Promise<string> {
     if (!file) {
       throw new BadRequestException("Please select an image file.");
     }
@@ -40,12 +40,14 @@ export class ImageKitService {
       );
     }
 
+    
+
     const formattedFile = await toFile(file.buffer, file.originalname);
 
     const response = await this.client.files.upload({
       file: formattedFile,
       fileName: file.originalname,
-      folder: "/uniswap/listings",
+      folder,
     });
 
     if (!response.url) {
@@ -54,4 +56,6 @@ export class ImageKitService {
 
     return response.url;
   }
+
+  
 }

@@ -47,7 +47,7 @@ async function ProfileContent() {
     <main className="mx-auto w-full max-w-7xl px-4 py-7 md:px-6 md:py-9">
       <section className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <Avatar name={user.displayName} large />
+          <Avatar name={user.displayName} src={user.avatarUrl} large />
           <div className="min-w-0">
             <h1 className="break-words font-serif text-3xl font-bold tracking-tight">{user.displayName}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 break-all text-sm text-muted-foreground">

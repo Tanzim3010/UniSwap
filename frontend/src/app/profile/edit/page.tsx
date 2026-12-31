@@ -2,18 +2,28 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type SubmitEvent } from "react";
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import { BadgeCheck, ChevronLeft } from "lucide-react";
-import { Avatar, DataNotice, inputClass, primaryClass, secondaryClass } from "@/components/account/account-ui";
+import {
+  Avatar,
+  DataNotice,
+  inputClass,
+  primaryClass,
+  secondaryClass,
+} from "@/components/account/account-ui";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast-provider";
 import { accountApi, useAccountData } from "@/lib/account-api";
+import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import type { User } from "@/types/api";
 
 export default function EditProfilePage() {
   const { data: user, loading, error, reload } = useAccountData<User>("/users/me");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [avatarDraft, setAvatarDraft] = useState<string | null | undefined>(undefined);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const currentAvatar = avatarDraft !== undefined ? avatarDraft : (user?.avatarUrl ?? null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [currentPasswordFocused, setCurrentPasswordFocused] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -23,10 +33,39 @@ export default function EditProfilePage() {
   const router = useRouter();
   const { showToast } = useToast();
 
+  async function handleAvatarUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setSaveError("");
+    setUploadingAvatar(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await apiClient.post<{ url: string }>(
+        "/users/me/avatar",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+
+      setAvatarDraft(res.data.url);
+      showToast("Photo uploaded — click Save changes to keep it.");
+    } catch (err) {
+      setSaveError(getApiErrorMessage(err, "Could not upload profile photo."));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
   async function save(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!user || saving) return;
+    if (!user || saving || uploadingAvatar) return;
 
+    const avatarChanged =
+      avatarDraft !== undefined && avatarDraft !== (user.avatarUrl ?? null);
     const formData = new FormData(event.currentTarget);
     const displayName = String(formData.get("displayName") ?? "").trim();
     const changingPassword = Boolean(
@@ -53,10 +92,12 @@ export default function EditProfilePage() {
 
     const update: {
       displayName?: string;
+      avatarUrl?: string | null;
       currentPassword?: string;
       newPassword?: string;
     } = {};
     if (displayName !== user.displayName) update.displayName = displayName;
+    if (avatarChanged) update.avatarUrl = avatarDraft;
     if (changingPassword) {
       update.currentPassword = currentPassword;
       update.newPassword = newPassword;
@@ -74,13 +115,14 @@ export default function EditProfilePage() {
         method: "PATCH",
         body: JSON.stringify(update),
       });
+      setAvatarDraft(undefined);
       setCurrentPassword("");
       setCurrentPasswordFocused(false);
       setNewPassword("");
       setNewPasswordFocused(false);
       setConfirmNewPassword("");
       setConfirmPasswordFocused(false);
-      const profileChanged = displayName !== user.displayName;
+      const profileChanged = displayName !== user.displayName || avatarChanged;
       showToast(
         changingPassword && profileChanged
           ? "Profile and password updated successfully."
@@ -137,9 +179,9 @@ export default function EditProfilePage() {
           >
             <div>
               <h2 className="mb-3 text-sm font-semibold">Profile</h2>
-              <div className="flex items-center gap-4 border-b border-border pb-5">
-                <Avatar name={user.displayName} large />
-                <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-4 border-b border-border pb-5">
+                <Avatar name={user.displayName} src={currentAvatar} large />
+                <div className="min-w-0 flex-1">
                   <p className="break-words font-semibold">{user.displayName}</p>
                   <p className="mt-1 break-all text-sm text-muted-foreground">
                     {user.email}
@@ -150,6 +192,38 @@ export default function EditProfilePage() {
                       Verified email
                     </p>
                   )}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <label
+                      className={`inline-flex items-center rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted ${
+                        uploadingAvatar || saving
+                          ? "cursor-not-allowed opacity-50"
+                          : "cursor-pointer"
+                      }`}
+                    >
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        disabled={uploadingAvatar || saving}
+                        onChange={handleAvatarUpload}
+                        className="sr-only"
+                      />
+                      {uploadingAvatar
+                        ? "Uploading..."
+                        : currentAvatar
+                          ? "Change photo"
+                          : "Add photo"}
+                    </label>
+                    {currentAvatar && (
+                      <button
+                        type="button"
+                        disabled={uploadingAvatar || saving}
+                        onClick={() => setAvatarDraft(null)}
+                        className="rounded-md px-2.5 py-1.5 text-xs font-medium text-destructive hover:bg-muted disabled:opacity-50 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -255,7 +329,7 @@ export default function EditProfilePage() {
               </Link>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || uploadingAvatar}
                 className={primaryClass}
               >
                 {saving ? "Saving..." : "Save changes"}

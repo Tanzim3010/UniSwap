@@ -111,9 +111,18 @@ export function Navbar({ user }: { user: User | null }) {
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card pl-1 pr-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
               >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
-                  {getInitials(user.displayName)}
-                </span>
+                {user.avatarUrl ? (
+                  <img
+                      src={user.avatarUrl}
+                      alt={user.displayName}
+                      referrerPolicy="no-referrer"
+                      className="h-7 w-7 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                      {getInitials(user.displayName)}
+                    </span>
+                )}
                 <span className="hidden max-w-24 truncate sm:inline">
                   {user.displayName.split(" ")[0]}
                 </span>
