@@ -1,32 +1,23 @@
-import { Suspense } from "react";
-import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import {
+    AdminRedirect,
     AdminHeader,
     AdminNavigation,
 } from "@/components/admin/admin-navigation";
 import { getMarketplaceUser } from "@/lib/marketplace-server";
 import { isAdminRole } from "@/types/api";
 
-export default function AdminLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    return (
-        <Suspense fallback={<div className="min-h-screen bg-background p-6 text-sm text-muted-foreground">Loading admin area...</div>}>
-            <ProtectedAdminLayout>{children}</ProtectedAdminLayout>
-        </Suspense>
-    );
-}
+export const instant = false;
 
-async function ProtectedAdminLayout({
+export default async function AdminLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
+    await connection();
     const user = await getMarketplaceUser();
-    if (!user) redirect("/login");
-    if (!isAdminRole(user.role)) redirect("/");
+    if (!user) return <AdminRedirect to="/login" />;
+    if (!isAdminRole(user.role)) return <AdminRedirect to="/" />;
 
     return (
         <div className="min-h-screen bg-background">

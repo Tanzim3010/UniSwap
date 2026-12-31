@@ -127,10 +127,18 @@ export default function ReportsPage() {
             : {}),
         },
       );
-      setSelected(response.data);
+      const updatedReport: MarketplaceReport = {
+        ...selected,
+        ...response.data,
+        reporter: response.data.reporter ?? selected.reporter,
+        listing: response.data.listing ?? selected.listing,
+        reported_user: response.data.reported_user ?? selected.reported_user,
+        reviewer: response.data.reviewer ?? selected.reviewer,
+      };
+      setSelected(updatedReport);
       setReports((current) =>
         current.map((report) =>
-          report.id === response.data.id ? response.data : report,
+            report.id === selected.id ? { ...report, ...updatedReport } : report,
         ),
       );
       showToast(`Report ${statusLabels[decision].toLowerCase()}.`);

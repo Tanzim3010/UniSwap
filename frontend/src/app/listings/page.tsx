@@ -11,6 +11,8 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const LIMIT = 6;
 const inputClass = "h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring";
 
+export const instant = false;
+
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] ?? "" : value ?? "";
 }

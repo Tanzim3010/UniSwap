@@ -3,7 +3,12 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { User } from "../users/entities/user.entity";
 import { Listing } from "../listings/entities/listing.entity";
+import { Category } from "../categories/entities/category.entity";
 import { UserStatus } from "@/src/common/enums/user-status.enum";
+import {
+    ListListingsQueryDto,
+    ListingSort,
+} from "../listings/dto/list-listings-query.dto";
 
 @Injectable()
 export class AdminService{
@@ -13,6 +18,9 @@ export class AdminService{
 
         @InjectRepository(Listing)
         private readonly listingRepository:Repository<Listing>,
+
+        @InjectRepository(Category)
+        private readonly categoryRepository:Repository<Category>,
     
 
     ) {}
@@ -31,6 +39,54 @@ export class AdminService{
                 },
                 order: { createdAt: "DESC" },
             });
+        }
+
+        getAllCategories(): Promise<Category[]> {
+            return this.categoryRepository.find({
+                order: { name: "ASC" },
+            });
+        }
+
+        async getAllListings(query: ListListingsQueryDto) {
+            const builder = this.listingRepository
+                .createQueryBuilder("listing")
+                .innerJoinAndSelect("listing.category", "category")
+                .innerJoin("listing.seller", "seller")
+                .addSelect(["seller.id", "seller.displayName"]);
+
+            if (query.search) {
+                builder.andWhere(
+                    "(listing.title ILIKE :search OR listing.description ILIKE :search)",
+                    { search: `%${query.search}%` },
+                );
+            }
+
+            switch (query.sort) {
+                case ListingSort.PRICE_ASC:
+                    builder.orderBy("listing.price", "ASC").addOrderBy("listing.createdAt", "DESC");
+                    break;
+                case ListingSort.PRICE_DESC:
+                    builder.orderBy("listing.price", "DESC").addOrderBy("listing.createdAt", "DESC");
+                    break;
+                default:
+                    builder.orderBy("listing.createdAt", "DESC");
+            }
+
+            const [listings, total] = await builder
+                .skip((query.page - 1) * query.limit)
+                .take(query.limit)
+                .getManyAndCount();
+
+            return {
+                items: listings.map(({ seller, ...listing }) => ({
+                    ...listing,
+                    seller: { id: seller.id, displayName: seller.displayName },
+                })),
+                total,
+                page: query.page,
+                limit: query.limit,
+                totalPages: Math.ceil(total / query.limit),
+            };
         }
 
         async getUserById(id: string) {

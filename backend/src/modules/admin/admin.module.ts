@@ -7,11 +7,12 @@ import { AdminService } from "./admin.service";
 
 import { User } from "../users/entities/user.entity";
 import { Listing } from "../listings/entities/listing.entity";
+import { Category } from "../categories/entities/category.entity";
 
 
 @Module({
     imports:[
-        TypeOrmModule.forFeature([User,Listing]),
+        TypeOrmModule.forFeature([User,Listing,Category]),
     ],
     controllers:[AdminController],
     providers:[AdminService],

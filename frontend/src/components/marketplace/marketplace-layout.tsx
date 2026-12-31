@@ -1,10 +1,31 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Home, Search, LayoutGrid, UserRound } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { getMarketplaceUser } from "@/lib/marketplace-server";
 
-export async function MarketplaceLayout({ children }: { children: React.ReactNode }) {
+export function MarketplaceLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-7xl p-8 text-sm text-muted-foreground">
+          Loading marketplace...
+        </div>
+      }
+    >
+      <MarketplaceContent>{children}</MarketplaceContent>
+    </Suspense>
+  );
+}
+
+async function MarketplaceContent({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  await connection();
   const user = await getMarketplaceUser();
 
   return (

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowLeftRight,
@@ -34,7 +35,27 @@ const metrics: {
   { key: "pendingReports", label: "Pending reports", icon: Clock3 },
 ];
 
-export default async function StatisticsPage() {
+export default function StatisticsPage() {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <PageHeader
+            title="Marketplace statistics"
+            description="Overview of activity across the UniSwap marketplace."
+          />
+          <div className="mt-6">
+            <AdminDataNotice loading loadingLabel="Loading statistics..." />
+          </div>
+        </>
+      }
+    >
+      <StatisticsContent />
+    </Suspense>
+  );
+}
+
+async function StatisticsContent() {
   let data: Statistics | null = null;
   let error = "";
 

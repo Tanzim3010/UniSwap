@@ -95,12 +95,14 @@ export function Navbar({ user }: { user: User | null }) {
         <div className="flex items-center gap-2.5 shrink-0">
           <ThemeToggle />
 
-          <Link
-            href="/listings/new"
-            className="whitespace-nowrap shrink-0 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:text-sm"
-          >
-            Post a listing
-          </Link>
+          {(!user || !isAdminRole(user.role)) && (
+            <Link
+              href="/listings/new"
+              className="whitespace-nowrap shrink-0 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:text-sm"
+            >
+              Post a listing
+            </Link>
+          )}
 
           {user ? (
             <div ref={menuRef} className="relative">
