@@ -52,6 +52,9 @@ export default function LoginPage() {
                 email: email.trim().toLowerCase(),
                 password,
             });
+            setEmail("");
+            setPassword("");
+            setErrors({});
             showToast("Logged in successfully!");
             router.push(isAdminRole(res.data?.user?.role) ? "/admin" : "/");
             router.refresh();
