@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { BadgeCheck, CalendarDays, Pencil, Plus, Flag } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarDays, Pencil, Plus } from "lucide-react";
 import { Avatar, DataNotice, StatusBadge, secondaryClass, primaryClass } from "@/components/account/account-ui";
 import { ListingCard } from "@/components/marketplace/listing-card";
 import { backendRequest, getMarketplaceUser } from "@/lib/marketplace-server";
@@ -45,6 +45,7 @@ async function ProfileContent() {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-7 md:px-6 md:py-9">
+      {isAdmin && <Link href="/admin/statistics" className={`${secondaryClass} mb-4`}><ArrowLeft className="size-4" />Back to Admin</Link>}
       <section className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <Avatar name={user.displayName} src={user.avatarUrl} large />
@@ -76,9 +77,8 @@ async function ProfileContent() {
           </div>
         )}
       </section>}
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground">
+      <div className="mt-7 border-t pt-4 text-xs text-muted-foreground">
         <span className="break-all">User ID: {user.id}</span>
-        {!isAdmin && <Link href="/reports/new" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"><Flag className="size-4" />Submit a report</Link>}
       </div>
     </main>
   );

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ArrowLeft, ChevronDown, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useToast } from "@/components/toast-provider";
 import { isAdminRole, type User } from "@/types/api";
@@ -105,6 +105,15 @@ export function Navbar({ user }: { user: User | null }) {
           )}
 
           {user ? (
+            isAdminRole(user.role) && pathname === "/profile" ? (
+              <Link
+                href="/admin"
+                className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                <ArrowLeft aria-hidden="true" className="size-4" />
+                <span>Back to Admin</span>
+              </Link>
+            ) : (
             <div ref={menuRef} className="relative">
               <button
                 type="button"
@@ -179,6 +188,7 @@ export function Navbar({ user }: { user: User | null }) {
                 </div>
               )}
             </div>
+            )
           ) : (
             <Link
               href="/login"
