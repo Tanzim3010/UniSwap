@@ -2,8 +2,8 @@ export type Role = "USER" | "ADMIN" | "SUPER_ADMIN";
 export type UserStatus = "ACTIVE" | "SUSPENDED" | "PENDING";
 export type ListingCondition = "NEW" | "LIKE_NEW" | "GOOD" | "FAIR";
 export type ListingStatus = "ACTIVE" | "SOLD" | "RESERVED";
-export type OfferStatus = "pending" | "accepted" | "rejected";
-export type TransactionStatus = "pending" | "completed" | "cancelled";
+export type OfferStatus = "pending" | "accepted" | "rejected" | "withdrawn";
+export type TransactionStatus = "reserved" | "completed" | "cancelled";
 export type ReportStatus = "pending" | "reviewed" | "resolved" | "rejected";
 
 export interface User {

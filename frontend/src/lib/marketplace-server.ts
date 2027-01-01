@@ -3,6 +3,11 @@ import { cookies } from "next/headers";
 import { errorMessage, type ListingResults, type MarketplaceListing } from "@/types/marketplace";
 import type { User } from "@/types/api";
 
+export function isResourceId(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
 export const ACCESS_COOKIE = "uniswap_access_token";
 
 

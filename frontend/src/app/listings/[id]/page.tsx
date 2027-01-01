@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Flag, HandCoins, ShieldCheck, Pencil } from "lucide-react";
 import { ConditionBadge } from "@/components/marketplace/condition-badge";
 import { ListingImage } from "@/components/marketplace/listing-image";
 import { ListingCard } from "@/components/marketplace/listing-card";
 import { useToast } from "@/components/toast-provider";
+import { rememberOffer } from "@/components/marketplace/offer-label";
 import { marketplaceApi, MarketplaceError } from "@/lib/marketplace-api";
 import { conditionLabel, type User } from "@/types/api";
 import { listingDate, listingPrice, type ListingResults, type MarketplaceListing } from "@/types/marketplace";
@@ -86,7 +87,7 @@ export default function ListingDetailsPage() {
     setPanel((previous) => previous === value ? null : value);
   }
 
-  async function submitOffer(event: FormEvent<HTMLFormElement>) {
+  async function submitOffer(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!listing || saving) return;
     setActionError("");
@@ -98,7 +99,7 @@ export default function ListingDetailsPage() {
 
     setSaving(true);
     try {
-      await marketplaceApi("/offers", {
+      const offer = await marketplaceApi<{ id: string }>("/offers", {
         method: "POST",
         body: JSON.stringify({
           listingId: listing.id,
@@ -107,6 +108,7 @@ export default function ListingDetailsPage() {
         }),
       });
       setPanel(null);
+      rememberOffer(offer.id, listing);
       setOfferSent(true);
       showToast("Offer sent successfully.");
     } catch (err) {
@@ -118,7 +120,7 @@ export default function ListingDetailsPage() {
     }
   }
 
-  async function submitReport(event: FormEvent<HTMLFormElement>) {
+  async function submitReport(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!listing || saving || !reason.trim()) return;
     setSaving(true);

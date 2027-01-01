@@ -284,7 +284,7 @@ export function MyListingsClient({
                 {/* Actions */}
                 <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-col sm:items-stretch lg:flex-row lg:items-center">
                   <Link
-                    href={`/listings/${listing.id}/offers`}
+                    href={`/my/offers/received?listingId=${listing.id}`}
                     className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />

@@ -55,21 +55,21 @@ export function Navbar({ user }: { user: User | null }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 md:px-6">
         <div className="flex items-center gap-8">
           <Link
             href="/"
             className="flex items-baseline gap-1.5 whitespace-nowrap shrink-0"
           >
-            <span className="font-serif text-xl font-bold tracking-tight text-foreground">
+            <span className="font-serif text-lg min-[360px]:text-xl font-bold tracking-tight text-foreground">
               UniSwap
             </span>
-            <span className="text-[10px] font-semibold tracking-wider text-accent-foreground">
+            <span className="hidden min-[410px]:inline text-[10px] font-semibold tracking-wider text-accent-foreground">
               AIUB
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-6 md:flex">
+          <nav className="hidden items-center gap-6 lg:flex">
             {navLinks.map((link) => {
               const active =
                 link.href === "/"
@@ -92,13 +92,13 @@ export function Navbar({ user }: { user: User | null }) {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <ThemeToggle />
 
           {(!user || !isAdminRole(user.role)) && (
             <Link
               href="/listings/new"
-              className="whitespace-nowrap shrink-0 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:text-sm"
+              className="whitespace-nowrap shrink-0 rounded-md bg-primary px-2.5 py-2 sm:px-3.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:text-sm"
             >
               Post a listing
             </Link>
@@ -117,6 +117,8 @@ export function Navbar({ user }: { user: User | null }) {
             <div ref={menuRef} className="relative">
               <button
                 type="button"
+                aria-label="Account menu"
+                aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card pl-1 pr-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
               >
@@ -143,7 +145,7 @@ export function Navbar({ user }: { user: User | null }) {
                   <Link
                     href="/my/listings"
                     onClick={() => setMenuOpen(false)}
-                    className="block px-3.5 py-2 text-sm text-foreground hover:bg-muted md:hidden"
+                    className="block px-3.5 py-2 text-sm text-foreground hover:bg-muted lg:hidden"
                   >
                     My Listings
                   </Link>
@@ -153,6 +155,13 @@ export function Navbar({ user }: { user: User | null }) {
                     className="block px-3.5 py-2 text-sm text-foreground hover:bg-muted"
                   >
                     My Offers
+                  </Link>
+                  <Link
+                    href="/my/offers/received"
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-3.5 py-2 text-sm text-foreground hover:bg-muted"
+                  >
+                    Offers Received
                   </Link>
                   <Link
                     href="/my/transactions"
