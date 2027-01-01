@@ -67,8 +67,7 @@ export default async function TransactionDetails({ params }: { params: Promise<{
   const { listing, buyer, seller, status } = deal;
   const isSeller = user.id === seller.id;
   const other = isSeller ? buyer : seller;
-  const buyerEmail = isSeller && status !== "cancelled" ? deal.buyerEmail : undefined;
-  const profileLinkClass = "font-semibold text-primary underline underline-offset-2 hover:opacity-80";
+  const showEmails = status !== "cancelled";
   const location = listing?.location || <OfferLabel offerId={deal.offerId} field="location" fallback="Campus pickup" />;
   const sellerLabel = listing || isSeller || seller.displayName !== "Seller " + shortRef(seller.id) ? seller.displayName : (
     <OfferLabel offerId={deal.offerId} field="seller" fallback={seller.displayName} />
@@ -119,18 +118,26 @@ export default async function TransactionDetails({ params }: { params: Promise<{
           <dl className="space-y-3 text-sm [overflow-wrap:anywhere]">
             <div>
               <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">Seller</dt>
-              <dd><Link href={`/profile/${seller.id}`} className={profileLinkClass}>{sellerLabel}</Link></dd>
+              <dd className="font-semibold text-foreground">{sellerLabel}</dd>
+              {showEmails && seller.email && (
+                <dd className="mt-0.5 text-xs">
+                  <a href={`mailto:${seller.email}`} className="text-primary hover:underline">
+                    {seller.email}
+                  </a>
+                </dd>
+              )}
             </div>
             <div>
               <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">Buyer</dt>
-              <dd><Link href={`/profile/${buyer.id}`} className={profileLinkClass}>{buyer.displayName}</Link></dd>
+              <dd className="font-semibold text-foreground">{buyer.displayName}</dd>
+              {showEmails && buyer.email && (
+                <dd className="mt-0.5 text-xs">
+                  <a href={`mailto:${buyer.email}`} className="text-primary hover:underline">
+                    {buyer.email}
+                  </a>
+                </dd>
+              )}
             </div>
-            {buyerEmail && (
-              <div>
-                <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">Buyer email</dt>
-                <dd><a href={`mailto:${buyerEmail}`} className={profileLinkClass}>{buyerEmail}</a></dd>
-              </div>
-            )}
             <div>
               <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">Pickup location</dt>
               <dd className="font-semibold">{location}</dd>
