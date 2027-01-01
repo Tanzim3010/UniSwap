@@ -2,7 +2,9 @@ import Link from "next/link";
 import { BadgeCheck, Flag } from "lucide-react";
 import { Avatar, DataNotice } from "@/components/account/account-ui";
 import { ListingCard } from "@/components/marketplace/listing-card";
-import { backendRequest, getMarketplaceUser } from "@/lib/marketplace-server";
+import { backendRequest, getMarketplaceUser, isResourceId } from "@/lib/marketplace-server";
+import { notFound } from "next/navigation";
+import type { User } from "@/types/api";
 import type { ListingResults, MarketplaceListing } from "@/types/marketplace";
 
 export const instant = false;
@@ -13,8 +15,16 @@ export default async function PublicProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [currentUser, listingsResult] = await Promise.all([
-    getMarketplaceUser(),
+  if (!isResourceId(id)) notFound();
+
+  const [{ currentUser, profile }, listingsResult] = await Promise.all([
+    (async () => {
+      const currentUser = await getMarketplaceUser();
+      const profile = currentUser
+        ? await backendRequest<Pick<User, "id" | "displayName" | "avatarUrl">>(`/users/${id}/profile`, true).catch(() => null)
+        : null;
+      return { currentUser, profile };
+    })(),
     (async () => {
       const listings: MarketplaceListing[] = [];
       let page = 1;
@@ -38,14 +48,14 @@ export default async function PublicProfilePage({
   ]);
 
   const { listings, error } = listingsResult;
-  const displayName = listings[0]?.seller.displayName || "Marketplace seller";
+  const displayName = profile?.displayName || listings[0]?.seller.displayName || "Marketplace member";
   const isCurrentUser = currentUser?.id === id;
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-7 md:px-6 md:py-9">
       <section className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <Avatar name={displayName} large />
+          <Avatar name={displayName} src={profile?.avatarUrl} large />
           <div className="min-w-0">
             <h1 className="break-words font-serif text-3xl font-bold tracking-tight">{displayName}</h1>
             <p className="mt-2 inline-flex items-center gap-1 text-sm text-muted-foreground">
@@ -66,7 +76,7 @@ export default async function PublicProfilePage({
           </div>
         ) : (
           <div className="rounded-lg border bg-card p-8 text-center">
-            <p className="text-sm text-muted-foreground">This seller has no active listings.</p>
+            <p className="text-sm text-muted-foreground">This member has no active listings.</p>
           </div>
         )}
       </section>

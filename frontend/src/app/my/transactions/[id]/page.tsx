@@ -67,6 +67,8 @@ export default async function TransactionDetails({ params }: { params: Promise<{
   const { listing, buyer, seller, status } = deal;
   const isSeller = user.id === seller.id;
   const other = isSeller ? buyer : seller;
+  const buyerEmail = isSeller && status !== "cancelled" ? deal.buyerEmail : undefined;
+  const profileLinkClass = "font-semibold text-primary underline underline-offset-2 hover:opacity-80";
   const location = listing?.location || <OfferLabel offerId={deal.offerId} field="location" fallback="Campus pickup" />;
   const sellerLabel = listing || isSeller || seller.displayName !== "Seller " + shortRef(seller.id) ? seller.displayName : (
     <OfferLabel offerId={deal.offerId} field="seller" fallback={seller.displayName} />
@@ -115,16 +117,24 @@ export default async function TransactionDetails({ params }: { params: Promise<{
         <aside className="space-y-5 rounded-lg border border-input bg-muted p-5 sm:p-6">
           <h2 className="font-bold">Participants</h2>
           <dl className="space-y-3 text-sm [overflow-wrap:anywhere]">
-            {[
-              ["Seller", sellerLabel],
-              ["Buyer", buyer.displayName],
-              ["Pickup location", location],
-            ].map(([label, value]) => (
-              <div key={String(label)}>
-                <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">{label}</dt>
-                <dd className="font-semibold">{value}</dd>
+            <div>
+              <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">Seller</dt>
+              <dd><Link href={`/profile/${seller.id}`} className={profileLinkClass}>{sellerLabel}</Link></dd>
+            </div>
+            <div>
+              <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">Buyer</dt>
+              <dd><Link href={`/profile/${buyer.id}`} className={profileLinkClass}>{buyer.displayName}</Link></dd>
+            </div>
+            {buyerEmail && (
+              <div>
+                <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">Buyer email</dt>
+                <dd><a href={`mailto:${buyerEmail}`} className={profileLinkClass}>{buyerEmail}</a></dd>
               </div>
-            ))}
+            )}
+            <div>
+              <dt className="mb-0.5 text-xs font-semibold text-muted-foreground">Pickup location</dt>
+              <dd className="font-semibold">{location}</dd>
+            </div>
           </dl>
           {status === "reserved" && (
             <div className="grid gap-1">
