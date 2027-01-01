@@ -6,6 +6,9 @@ type RouteContext = { params: Promise<{ path: string[] }> };
 const UUID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const detail = new RegExp(`^/listings/${UUID}$`);
 const report = new RegExp(`^/listings/${UUID}/reports$`);
+const offerAction = new RegExp(`^/offers/${UUID}/(?:accept|reject|withdraw)$`);
+const transactionAction = new RegExp(`^/transactions/${UUID}/(?:complete|cancel)$`);
+const userReport = new RegExp(`^/users/${UUID}/reports$`);
 const adminUsers = /^\/admin\/users$/;
 const adminListings = /^\/admin\/listings$/;
 const adminCategories = /^\/admin\/categories$/;
@@ -37,12 +40,14 @@ async function forward(request: NextRequest, { params }: RouteContext) {
       adminReports.test(endpoint) ||
       adminReportDetail.test(endpoint)
     )) ||
-    (method === "POST" && (endpoint === "/listings" || endpoint === "/categories" || endpoint === "/offers" || report.test(endpoint))) ||
+    (method === "POST" && (endpoint === "/listings" || endpoint === "/categories" || endpoint === "/offers" || report.test(endpoint) || userReport.test(endpoint))) ||
     (method === "PATCH" && (
       detail.test(endpoint) ||
       categoryDetail.test(endpoint) ||
       adminUserAction.test(endpoint) ||
-      adminReportResolve.test(endpoint)
+      adminReportResolve.test(endpoint) ||
+      offerAction.test(endpoint) ||
+      transactionAction.test(endpoint)
     )) ||
     (method === "DELETE" && (detail.test(endpoint) || adminListing.test(endpoint)));
 
