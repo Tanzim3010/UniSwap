@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountTabs } from "@/components/marketplace/account-tabs";
 import { DealCard, Price, StatusBadge, TransactionLink } from "@/components/marketplace/deal-card";
@@ -39,8 +40,14 @@ export default async function TransactionsPage() {
           >
             Agreed price: <Price amount={agreedPrice} /> ·{" "}
             {buyer.id === user.id ? (
-              <>Seller: {listing ? seller.displayName : <OfferLabel offerId={offerId} field="seller" fallback={shortRef(seller.id)} />}</>
-            ) : "Buyer: " + buyer.displayName}
+              <>Seller: <Link href={`/profile/${seller.id}`} className="text-primary underline underline-offset-2">
+                {seller.displayName === "Seller " + shortRef(seller.id)
+                  ? <OfferLabel offerId={offerId} field="seller" fallback={seller.displayName} />
+                  : seller.displayName}
+              </Link></>
+            ) : (
+              <>Buyer: <Link href={`/profile/${buyer.id}`} className="text-primary underline underline-offset-2">{buyer.displayName}</Link></>
+            )}
             {" · "}{listing?.location || <OfferLabel offerId={offerId} field="location" fallback="Campus pickup" />}
           </DealCard>
         ))}

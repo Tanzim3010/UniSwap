@@ -86,10 +86,11 @@ export async function loadTransactions(id?: string): Promise<Transaction[]> {
   const basicRows = rows.filter((tx) => tx.agreedPrice === undefined);
   const buying = basicRows.filter((tx) => tx.buyerId === user.id);
   const selling = basicRows.filter((tx) => tx.sellerId === user.id);
+  const missingListings = rows.filter((tx) => tx.listing === undefined);
   const [sent, mine, active, incoming] = await Promise.all([
     buying.length ? myOffers().catch(() => []) : [],
-    selling.length ? ownedListings().catch(() => new Map<string, MarketplaceListing>()) : new Map<string, MarketplaceListing>(),
-    activeListings(buying.map((tx) => tx.listingId)),
+    missingListings.some((tx) => tx.sellerId === user.id) ? ownedListings().catch(() => new Map<string, MarketplaceListing>()) : new Map<string, MarketplaceListing>(),
+    activeListings(missingListings.filter((tx) => tx.buyerId === user.id).map((tx) => tx.listingId)),
     byListing(selling.map((tx) => tx.listingId), (key) => offersFor(key).catch(() => [])),
   ]);
   // Match by offer ID, since a listing can have multiple cancelled transactions.

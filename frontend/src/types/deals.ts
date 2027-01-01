@@ -30,6 +30,7 @@ export interface TransactionRow {
   completedAt: string | null;
   cancelledAt: string | null;
   agreedPrice?: string | null;
+  buyerEmail?: string;
   listing?: DealListing | null;
   buyer?: Participant;
   seller?: Participant;
