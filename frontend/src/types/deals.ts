@@ -1,7 +1,7 @@
 import type { OfferStatus, TransactionStatus } from "@/types/api";
 import type { MarketplaceListing } from "@/types/marketplace";
 
-type Participant = { id: string; displayName: string };
+type Participant = { id: string; displayName: string; email?: string };
 export type DealListing = Pick<MarketplaceListing, "id" | "title" | "condition" | "price" | "status" | "imageUrls" | "location"> & {
   category: Pick<MarketplaceListing["category"], "name" | "isActive">;
   seller: Participant;

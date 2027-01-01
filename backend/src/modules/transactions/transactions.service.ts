@@ -22,11 +22,14 @@ export class TransactionsService {
     private readonly dataSource: DataSource,
   ) {}
 
-  getTransactionsByUserId(userId: string) {
-    return this.transactionRepository.find({
+  async getTransactionsByUserId(userId: string) {
+    const transactions = await this.transactionRepository.find({
       where: [{ buyerId: userId }, { sellerId: userId }],
+      relations: ["listing", "listing.category", "buyer", "seller", "offer"],
       order: { createdAt: "DESC", id: "DESC" },
     });
+
+    return transactions.map((tx) => this.toResponse(tx));
   }
 
   async getTransactionById(id: string, userId: string) {
@@ -35,12 +38,14 @@ export class TransactionsService {
         { id, buyerId: userId },
         { id, sellerId: userId },
       ],
+      relations: ["listing", "listing.category", "buyer", "seller", "offer"],
     });
 
     if (!transaction) {
       throw new NotFoundException("Transaction not found");
     }
-    return transaction;
+
+    return this.toResponse(transaction);
   }
 
   completeTransaction(id: string, userId: string) {
@@ -126,5 +131,55 @@ export class TransactionsService {
     }
 
     return { transaction, listing };
+  }
+
+  private toResponse(tx: Transaction) {
+    return {
+      id: tx.id,
+      offerId: tx.offerId,
+      listingId: tx.listingId,
+      buyerId: tx.buyerId,
+      sellerId: tx.sellerId,
+      status: tx.status,
+      createdAt: tx.createdAt,
+      completedAt: tx.completedAt,
+      cancelledAt: tx.cancelledAt,
+      agreedPrice: tx.offer?.offeredPrice ?? null,
+      buyer: tx.buyer
+        ? {
+            id: tx.buyer.id,
+            displayName: tx.buyer.displayName,
+            email: tx.buyer.email,
+          }
+        : undefined,
+      seller: tx.seller
+        ? {
+            id: tx.seller.id,
+            displayName: tx.seller.displayName,
+            email: tx.seller.email,
+          }
+        : undefined,
+      listing: tx.listing
+        ? {
+            id: tx.listing.id,
+            title: tx.listing.title,
+            condition: tx.listing.condition,
+            price: tx.listing.price,
+            status: tx.listing.status,
+            imageUrls: tx.listing.imageUrls ?? [],
+            location: tx.listing.location,
+            category: {
+              name: tx.listing.category?.name ?? "",
+              isActive: tx.listing.category?.isActive ?? true,
+            },
+            seller: tx.seller
+              ? {
+                  id: tx.seller.id,
+                  displayName: tx.seller.displayName,
+                }
+              : { id: tx.sellerId, displayName: "" },
+          }
+        : null,
+    };
   }
 }

@@ -1,7 +1,11 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountTabs } from "@/components/marketplace/account-tabs";
-import { DealCard, Price, StatusBadge, TransactionLink } from "@/components/marketplace/deal-card";
+import {
+  DealCard,
+  Price,
+  StatusBadge,
+  TransactionLink,
+} from "@/components/marketplace/deal-card";
 import { PageHeader } from "@/components/page-header";
 import { loadTransactions } from "@/lib/deals-server";
 import { OfferLabel } from "@/components/marketplace/offer-label";
@@ -23,34 +27,83 @@ export default async function TransactionsPage() {
         action={<AccountTabs active="transactions" />}
       />
       <div className="mt-8 space-y-4">
-        {!transactions && <p role="alert">Could not load transactions. Please try again.</p>}
+        {!transactions && (
+          <p role="alert">Could not load transactions. Please try again.</p>
+        )}
         {transactions?.length === 0 && (
           <p className="rounded-lg border bg-card p-5 text-sm text-muted-foreground">
             Your transactions will appear here when an offer is accepted.
           </p>
         )}
-        {transactions?.map(({ id, listingId, offerId, listing, status, agreedPrice, buyer, seller }) => (
-          <DealCard
-            key={id}
-            listing={listing}
-            fallbackTitle={<OfferLabel offerId={offerId} field="title" fallback={"Listing " + shortRef(listingId)} />}
-            muted={status !== "reserved"}
-            meta={<><StatusBadge status={status} /><span className="font-mono">{transactionCode(id)}</span></>}
-            action={<TransactionLink id={id} status={status}>View details</TransactionLink>}
-          >
-            Agreed price: <Price amount={agreedPrice} /> ·{" "}
-            {buyer.id === user.id ? (
-              <>Seller: <Link href={`/profile/${seller.id}`} className="text-primary underline underline-offset-2">
-                {seller.displayName === "Seller " + shortRef(seller.id)
-                  ? <OfferLabel offerId={offerId} field="seller" fallback={seller.displayName} />
-                  : seller.displayName}
-              </Link></>
-            ) : (
-              <>Buyer: <Link href={`/profile/${buyer.id}`} className="text-primary underline underline-offset-2">{buyer.displayName}</Link></>
-            )}
-            {" · "}{listing?.location || <OfferLabel offerId={offerId} field="location" fallback="Campus pickup" />}
-          </DealCard>
-        ))}
+        {transactions?.map(
+          ({
+            id,
+            listingId,
+            offerId,
+            listing,
+            status,
+            agreedPrice,
+            buyer,
+            seller,
+          }) => (
+            <DealCard
+              key={id}
+              listing={listing}
+              fallbackTitle={
+                <OfferLabel
+                  offerId={offerId}
+                  field="title"
+                  fallback={"Listing " + shortRef(listingId)}
+                />
+              }
+              muted={status !== "reserved"}
+              meta={
+                <>
+                  <StatusBadge status={status} />
+                  <span className="font-mono">{transactionCode(id)}</span>
+                </>
+              }
+              action={
+                <TransactionLink id={id} status={status}>
+                  View details
+                </TransactionLink>
+              }
+            >
+              Agreed price: <Price amount={agreedPrice} /> ·{" "}
+              {buyer.id === user.id ? (
+                <>
+                  Seller:{" "}
+                  <span className="font-medium text-foreground">
+                    {seller.displayName === "Seller " + shortRef(seller.id) ? (
+                      <OfferLabel
+                        offerId={offerId}
+                        field="seller"
+                        fallback={seller.displayName}
+                      />
+                    ) : (
+                      seller.displayName
+                    )}
+                  </span>
+                </>
+              ) : (
+                <>
+                  Buyer:{" "}
+                  <span className="font-medium text-foreground">
+                    {buyer.displayName}
+                  </span>
+                </>
+              )}
+              {" · "}
+              {listing?.location || (
+                <OfferLabel
+                  offerId={offerId}
+                  field="location"
+                  fallback="Campus pickup"
+                />
+              )}
+            </DealCard>
+          )
+        )}
       </div>
     </>
   );
