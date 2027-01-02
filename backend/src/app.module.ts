@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { BullModule } from '@nestjs/bull';
 
 import { PostgresDatabaseProviderModule } from '@/providers/database/postgres/provider.module';
 import { UsersModule } from '@/modules/users/users.module';
@@ -23,10 +22,6 @@ import { TransactionsModule } from './modules/transactions/transactions.module';
     ConfigModule.forRoot({
       isGlobal: true,
       load: [],
-    }),
-
-    BullModule.forRoot({
-      url: process.env.REDIS_URL,
     }),
 
     ConfigModule.forRoot({

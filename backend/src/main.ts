@@ -70,6 +70,6 @@ async function bootstrap() {
     maxAge: 86400,
   });
 
-  await app.listen(parseInt(process.env.PORT as string));
+  await app.listen(parseInt(process.env.PORT || "5001",10), "0.0.0.0");
 }
 bootstrap();
