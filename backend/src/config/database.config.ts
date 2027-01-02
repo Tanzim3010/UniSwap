@@ -86,12 +86,14 @@ export const dataSourceOptions: DataSourceOptions = {
   entities: [__dirname + "/../modules/**/entities/*.entity.{ts,js}"],
   namingStrategy: new SnakeNamingStrategy(),
   migrations: [__dirname + "/../database/migrations/*.ts"],
-  logging: process.env.NODE_DB_ENV
+  logging: 
+  process.env.NODE_DB_ENV
     ? process.env.NODE_DB_ENV == "development"
       ? false
       : false
     : false,
   synchronize: false,
+  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false,
 };
 
 export default dataSourceOptions;
